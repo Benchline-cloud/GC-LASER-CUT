@@ -90,6 +90,10 @@ const csp = [
   "base-uri 'self'", "object-src 'none'", "frame-src 'none'", "upgrade-insecure-requests"
 ].join('; ');
 const banner = `<div class="notice" id="siteNotice" hidden><div class="wrap"><p><strong>Same GC Laser Cut, new website.</strong> We rebuilt gclasercut.com in November 2026. Same workshop, phone and email. <a href="/whats-new/">See what changed</a></p><button type="button" id="noticeClose" aria-label="Dismiss">Got it</button></div></div>`;
+const LEGAL_DESC = {
+  'privacy-policy': 'How GC Laser Cut in Coomera, Gold Coast collects, uses and protects your personal information when you use our website or order laser cutting.',
+  'terms-and-conditions': 'The terms and conditions for using the GC Laser Cut website and ordering laser cutting and engraving from our Coomera, Gold Coast workshop.',
+};
 function layout({ title, desc, path: p, body, image, schema, noindex }) {
   const url = BASE + p;
   return `<!doctype html>
@@ -218,7 +222,7 @@ for (const [slug, title, desc, pairs, lede] of [
 for (const [slug, title] of [['privacy-policy', 'Privacy Policy'], ['terms-and-conditions', 'Terms and Conditions']]) {
   const src = C.pages.find(p => p.slug === slug).html;
   const inner = localise(src).replace(/^\s*<h2>[^<]*<\/h2>\s*<h2><strong>[^<]*<\/strong><\/h2>/, '');
-  write(slug + '/index.html', layout({ title: title + ' | GC Laser Cut', desc: title + ' for the GC Laser Cut website and services.', path: '/' + slug + '/', body: pageShell(title, '', inner, [['Home', '/'], [title, '/' + slug + '/']]) }));
+  write(slug + '/index.html', layout({ title: title + ' | GC Laser Cut', desc: LEGAL_DESC[slug] || title + ' for the GC Laser Cut website and services.', path: '/' + slug + '/', body: pageShell(title, '', inner, [['Home', '/'], [title, '/' + slug + '/']]) }));
 }
 
 // ---------- blog ----------
