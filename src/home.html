@@ -102,15 +102,12 @@ nav a:hover{color:var(--ink-fg)}
 .swatch span{position:relative;z-index:2;background:rgba(255,255,255,.88);padding:.3rem .5rem;border-radius:3px}
 .swatch small{display:block;font-weight:600;font-size:.72em;color:#5e5a53;margin-top:.15rem}
 .swatch::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(0,0,0,.08),transparent 40%)}
-.sw-mdf{background:#c9a776 repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.08) 0 2px,transparent 2px 4px)}
-.sw-acrylic{background:linear-gradient(135deg,#9fe0f2,#4bb4d6 55%,#e6f8ff)}
-.sw-acrylic::before{content:"";position:absolute;inset:14% 18% 40% 60%;background:rgba(255,255,255,.55);transform:skewY(-20deg);border-radius:2px}
-.sw-vinyl{background:#e63e2b}
-.sw-vinyl::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 48%,rgba(255,255,255,.35) 49% 51%,transparent 52%)}
-.sw-leather{background:#6b3f24 radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.5px);background-size:7px 7px}
-.sw-poly{background:linear-gradient(160deg,#f2f2ef,#d8dad6 50%,#f7f7f4)}
-.sw-poly::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 11px,rgba(0,0,0,.05) 11px 12px)}
-.sw-timber{background:repeating-linear-gradient(100deg,#d8b27f 0 6px,#c79b63 6px 9px,#e0bd8b 9px 18px,#b98b55 18px 20px)}
+.sw-mdf{background:#3a2f28 url(/assets/m-mdf.jpg) center/cover no-repeat}
+.sw-acrylic{background:#3a2f28 url(/assets/m-acrylic.jpg) center/cover no-repeat}
+.sw-vinyl{background:#3a2f28 url(/assets/m-vinyl.jpg) center/cover no-repeat}
+.sw-leather{background:#3a2f28 url(/assets/m-leather.jpg) center/cover no-repeat}
+.sw-poly{background:#3a2f28 url(/assets/m-poly.jpg) center/cover no-repeat}
+.sw-timber{background:#3a2f28 url(/assets/m-timber.jpg) center/cover no-repeat}
 @media (max-width:720px){.rail{grid-template-columns:repeat(3,1fr)}}
 .kerf{height:3px;background:linear-gradient(90deg,var(--accent),transparent);margin-top:14px;width:40%}
 .hero .meta{margin-top:1.6rem;display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;color:var(--muted);font-size:.95rem}
