@@ -85,7 +85,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src https://fonts.gstatic.com",
   "img-src 'self' data:" + (SITE.gtmId ? ' https://www.google-analytics.com https://www.googletagmanager.com' : '') + (SITE.fbPixelId ? ' https://www.facebook.com' : ''),
-  "connect-src 'self' https://formspree.io" + (SITE.gtmId ? ' https://www.google-analytics.com https://www.googletagmanager.com' : '') + (SITE.fbPixelId ? ' https://www.facebook.com' : ''),
+  "connect-src 'self' https://gc-laser-crm.vercel.app https://ladyvrxekxegzwgbnsra.supabase.co https://formspree.io" + (SITE.gtmId ? ' https://www.google-analytics.com https://www.googletagmanager.com' : '') + (SITE.fbPixelId ? ' https://www.facebook.com' : ''),
   "form-action 'self' https://formspree.io",
   "base-uri 'self'", "object-src 'none'", "frame-src 'none'", "upgrade-insecure-requests"
 ].join('; ');
