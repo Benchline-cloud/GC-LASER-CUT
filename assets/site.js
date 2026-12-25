@@ -1,12 +1,10 @@
 (function(){
-  // Quote requests go to the GC Laser CRM, which creates a lead (with any attached files) in the
-  // staff app. If the CRM can't be reached, the request goes to Formspree instead (without files),
-  // and if that fails too the visitor's mail app opens with the request filled in.
-  var CRM_ENDPOINT = "https://gc-laser-crm.vercel.app";
+  // Set this to your Formspree endpoint, e.g. "https://formspree.io/f/abcdwxyz", to send quote requests directly.
+  // Leave empty and the form opens the visitor's mail app instead.
   var FORM_ENDPOINT = "https://formspree.io/f/mrppvkjp";
-  // Files upload straight to the CRM's storage, so the drag-and-drop field is on.
-  // Set false to hide it and show an "email us the file" note instead.
-  var FILE_UPLOADS = !!CRM_ENDPOINT;
+  // Formspree only accepts file attachments on a paid plan. Set this to true after upgrading
+  // and the drag-and-drop field appears on the contact page; false shows an email note instead.
+  var FILE_UPLOADS = false;
 
   // returning-visitor notice: shown until dismissed, remembered in this browser; never shown on the What's new page itself
   (function(){
@@ -180,47 +178,28 @@
         box.classList.add('show');
         try{window.location.href='mailto:gclasercutting@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);}catch(_){}
       }
-      if(!CRM_ENDPOINT&&!FORM_ENDPOINT){showFallback();return;}
+      if(!FORM_ENDPOINT){showFallback();return;}
       submit.disabled=true;submit.textContent='Sending';
+      function sendJson(){
+        return fetch(FORM_ENDPOINT,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},
+          body:JSON.stringify({name:name,email:email,material:material,thickness:thk,message:msg,_subject:subject,_gotcha:''})});
+      }
+      function sendWithFiles(){
+        var fd=new FormData();
+        fd.append('name',name);fd.append('email',email);fd.append('material',material);fd.append('thickness',thk);fd.append('message',msg);fd.append('_subject',subject);fd.append('_gotcha','');
+        chosen.forEach(function(file,i){fd.append('file'+(i+1),file,file.name);});
+        return fetch(FORM_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:fd});
+      }
       var attached=chosen.length>0;
-      var TYPES={svg:'image/svg+xml',pdf:'application/pdf',ai:'application/postscript',dxf:'application/dxf'};
-      function postJson(url,data){
-        return fetch(url,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify(data)});
-      }
-      // 1. ask the CRM for a one-time upload link, 2. PUT the file straight to storage.
-      function uploadOne(file){
-        return postJson(CRM_ENDPOINT+'/api/uploads',{fileName:file.name,size:file.size})
-        .then(function(r){if(!r.ok)throw new Error('upload refused');return r.json();})
-        .then(function(t){
-          var ext=(file.name.split('.').pop()||'').toLowerCase();
-          return fetch(t.uploadUrl,{method:'PUT',headers:{'Content-Type':TYPES[ext]||'application/octet-stream','x-upsert':'false'},body:file})
-          .then(function(r){if(!r.ok)throw new Error('upload failed');return {path:t.path,fileName:file.name,size:file.size};});
-        });
-      }
-      function sendToCrm(){
-        if(!CRM_ENDPOINT)return Promise.reject(new Error('no crm'));
-        submit.textContent=attached?'Uploading files':'Sending';
-        // A file that fails to upload doesn't stop the request; the visitor is told to email it.
-        return Promise.all(chosen.map(function(file){return uploadOne(file).catch(function(){return null;});}))
-        .then(function(ups){
-          var files=ups.filter(Boolean);
-          submit.textContent='Sending';
-          var details='Material: '+material+'\nThickness: '+thk+(thk==='not sure'?'':' mm');
-          return postJson(CRM_ENDPOINT+'/api/leads',{name:name,email:email,description:msg+'\n\n'+details,
-            materialPref:material+(f.thickness.value?' '+f.thickness.value+' mm':''),files:files,website:''})
-          .then(function(r){if(!r.ok)throw new Error('crm refused');return {ok:true,files:files.length>0,dropped:files.length<chosen.length};});
-        });
-      }
-      function sendToFormspree(){
-        if(!FORM_ENDPOINT)return Promise.reject(new Error('no formspree'));
-        return postJson(FORM_ENDPOINT,{name:name,email:email,material:material,thickness:thk,message:msg,_subject:subject,_gotcha:''})
-        .then(function(r){if(!r.ok)throw new Error('send failed');return {ok:true,files:false,dropped:attached};});
-      }
-      sendToCrm()
-      .catch(function(){return sendToFormspree();})
+      (attached?sendWithFiles():sendJson())
+      .then(function(r){
+        if(r.ok)return {ok:true,files:attached};
+        if(attached)return sendJson().then(function(r2){if(!r2.ok)throw new Error('send failed');return {ok:true,files:false,dropped:true};});
+        throw new Error('send failed');
+      })
       .then(function(res){
         document.getElementById('sentTitle').textContent='Sent.';
-        document.getElementById('sentBody').textContent='Thanks '+name+', we will reply to '+email+' within 24 hours.'+(res.dropped?(res.files?' Some of your files could not be attached, so please reply to our email with them.':' Your file could not be attached, so please reply to our email with it.'):(res.files?' Your files came through.':''));
+        document.getElementById('sentBody').textContent='Thanks '+name+', we will reply to '+email+' within 24 hours.'+(res.dropped?' Your file could not be attached, so please reply to our email with it.':(res.files?' Your file came through.':''));
         document.getElementById('sentText').hidden=true;
         box.classList.add('show');f.reset();chosen=[];render();})
       .catch(function(){showFallback();})
